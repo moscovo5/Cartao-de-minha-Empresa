@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Cartão de Visita</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f0f13;
+    color: #e8e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 40px;
+  }
+
+  .workspace {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .panel {
+    background: #1a1a24;
+    border: 1px solid #2a2a38;
+    border-radius: 16px;
+    padding: 28px;
+    width: 340px;
+    flex-shrink: 0;
+  }
+
+  .panel h2 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: #999;
+    margin-bottom: 6px;
+  }
+
+  input, select {
+    width: 100%;
+    background: #111118;
+    border: 1px solid #2a2a38;
+    border-radius: 8px;
+    color: #e8e8f0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: #7c6af7; }
+
+  .color-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .color-field { display: flex; flex-direction: column; gap: 6px; }
+
+  input[type="color"] {
+    padding: 4px 6px;
+    height: 40px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .theme-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .theme-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid #2a2a38;
+    background: transparent;
+    color: #aaa;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .theme-btn:hover, .theme-btn.active {
+    border-color: #7c6af7;
+    color: #fff;
+    background: #7c6af733;
+  }
+
+  .btn-download {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #7c6af7, #5e4fe0);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-download:hover { opacity: 0.85; }
+
+  .preview-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .preview-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #555;
+  }
+
+  #card-preview {
+    width: 380px;
+    height: 220px;
+    border-radius: 16px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    cursor: default;
+  }
+
+  #card-preview::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+
+  #card-preview::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .card-role {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  .card-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    flex-shrink: 0;
+  }
+
+  .card-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .card-info {
+    font-size: 0.78rem;
+    opacity: 0.75;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-info span { font-size: 0.7rem; opacity: 0.6; }
+
+  .card-company {
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 600px) {
+    #card-preview { width: 320px; height: 195px; padding: 24px; }
+    .card-name { font-size: 1.25rem; }
+    .panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Cartão de Visita</h1>
+<p class="subtitle">Preencha os dados e veja o resultado em tempo real</p>
+
+<div class="workspace">
+
+  <div class="panel">
+    <h2>Seus dados</h2>
+
+    <div class="field">
+      <label>Nome completo</label>
+      <input type="text" id="inp-nome" placeholder="Ex: Ana Beatriz Silva" maxlength="30">
+    </div>
+    <div class="field">
+      <label>Cargo / Função</label>
+      <input type="text" id="inp-cargo" placeholder="Ex: Desenvolvedora Web" maxlength="35">
+    </div>
+    <div class="field">
+      <label>Empresa</label>
+      <input type="text" id="inp-empresa" placeholder="Ex: Tech Solutions" maxlength="30">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="text" id="inp-email" placeholder="email@exemplo.com" maxlength="35">
+    </div>
+    <div class="field">
+      <label>Telefone</label>
+      <input type="text" id="inp-tel" placeholder="+258 84 000 0000" maxlength="20">
+    </div>
+    <div class="field">
+      <label>Website / LinkedIn</label>
+      <input type="text" id="inp-site" placeholder="www.seunome.com" maxlength="35">
+    </div>
+
+    <h2 style="margin-top:24px">Tema</h2>
+    <div class="theme-row">
+      <button class="theme-btn active" onclick="setTheme('roxo')">Roxo</button>
+      <button class="theme-btn" onclick="setTheme('escuro')">Escuro</button>
+      <button class="theme-btn" onclick="setTheme('oceano')">Oceano</button>
+      <button class="theme-btn" onclick="setTheme('floresta')">Floresta</button>
+      <button class="theme-btn" onclick="setTheme('fogo')">Fogo</button>
+      <button class="theme-btn" onclick="setTheme('branco')">Branco</button>
+    </div>
+
+    <button class="btn-download" onclick="baixarCartao()">⬇ Guardar como imagem</button>
+  </div>
+
+  <div class="preview-area">
+    <div class="preview-label">Pré-visualização</div>
+    <div id="card-preview">
+      <div class="card-top">
+        <div>
+          <div class="card-name" id="cv-nome">Seu Nome</div>
+          <div class="card-role" id="cv-cargo">Seu Cargo</div>
+        </div>
+        <div class="card-logo" id="cv-logo">S</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-company" id="cv-empresa">Empresa</div>
+        <div class="card-info" id="cv-email"><span>✉</span> email@exemplo.com</div>
+        <div class="card-info" id="cv-tel"><span>☏</span> +258 84 000 0000</div>
+        <div class="card-info" id="cv-site"><span>⊕</span> www.seunome.com</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const themes = {
+    roxo:    { bg: 'linear-gradient(135deg, #4a3adb 0%, #7c6af7 100%)', color: '#fff' },
+    escuro:  { bg: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)', color: '#e0e0ff' },
+    oceano:  { bg: 'linear-gradient(135deg, #0077b6 0%, #00b4d8 100%)', color: '#fff' },
+    floresta:{ bg: 'linear-gradient(135deg, #1b4332 0%, #40916c 100%)', color: '#d8f3dc' },
+    fogo:    { bg: 'linear-gradient(135deg, #c1121f 0%, #e85d04 100%)', color: '#fff' },
+    branco:  { bg: 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)', color: '#1a1a2e' },
+  };
+
+  let currentTheme = 'roxo';
+
+  function setTheme(name) {
+    currentTheme = name;
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    const t = themes[name];
+    const card = document.getElementById('card-preview');
+    card.style.background = t.bg;
+    card.style.color = t.color;
+  }
+
+  function update(id, elId, fallback, prefix = '') {
+    const val = document.getElementById(id).value.trim();
+    const el = document.getElementById(elId);
+    if (id === 'inp-nome') {
+      el.textContent = val || fallback;
+      const logo = document.getElementById('cv-logo');
+      logo.textContent = (val || 'S').charAt(0).toUpperCase();
+    } else if (prefix) {
+      el.innerHTML = `<span>${prefix}</span> ${val || fallback}`;
+    } else {
+      el.textContent = val || fallback;
+    }
+  }
+
+  document.getElementById('inp-nome').addEventListener('input', () => update('inp-nome','cv-nome','Seu Nome'));
+  document.getElementById('inp-cargo').addEventListener('input', () => update('inp-cargo','cv-cargo','Seu Cargo'));
+  document.getElementById('inp-empresa').addEventListener('input', () => update('inp-empresa','cv-empresa','Empresa'));
+  document.getElementById('inp-email').addEventListener('input', () => update('inp-email','cv-email','email@exemplo.com','✉'));
+  document.getElementById('inp-tel').addEventListener('input', () => update('inp-tel','cv-tel','+258 84 000 0000','☏'));
+  document.getElementById('inp-site').addEventListener('input', () => update('inp-site','cv-site','www.seunome.com','⊕'));
+
+  function baixarCartao() {
+    const card = document.getElementById('card-preview');
+    const W = 1140, H = 660;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const t = themes[currentTheme];
+    const c = t.color;
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    const stops = parseGradient(t.bg);
+    stops.forEach(s => grad.addColorStop(s.pos, s.color));
+    ctx.fillStyle = grad;
+    roundRect(ctx, 0, 0, W, H, 48);
+    ctx.fill();
+
+    // Decorative circles
+    ctx.save();
+    ctx.globalAlpha = 0.06;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(W - 180, -180, 200, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-120, H + 120, 160, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Logo circle
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, W - 196, 64, 120, 120, 30);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = c;
+    ctx.font = 'bold 60px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const logoChar = (document.getElementById('inp-nome').value.trim() || 'S').charAt(0).toUpperCase();
+    ctx.fillText(logoChar, W - 136, 124);
+
+    // Name
+    ctx.textAlign = 'left';
+    ctx.fillStyle = c;
+    ctx.font = 'bold 68px serif';
+    ctx.textBaseline = 'alphabetic';
+    const nome = document.getElementById('inp-nome').value.trim() || 'Seu Nome';
+    ctx.fillText(nome, 96, 170);
+
+    // Cargo
+    ctx.globalAlpha = 0.7;
+    ctx.font = '500 30px Inter, sans-serif';
+    const cargo = (document.getElementById('inp-cargo').value.trim() || 'Seu Cargo').toUpperCase();
+    ctx.fillText(cargo, 96, 220);
+    ctx.globalAlpha = 1;
+
+    // Divider line
+    ctx.strokeStyle = c;
+    ctx.globalAlpha = 0.15;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(96, 370); ctx.lineTo(W - 96, 370); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Empresa
+    ctx.fillStyle = c;
+    ctx.font = '600 34px Inter, sans-serif';
+    ctx.fillText(document.getElementById('inp-empresa').value.trim() || 'Empresa', 96, 440);
+
+    // Infos
+    ctx.globalAlpha = 0.75;
+    ctx.font = '400 26px Inter, sans-serif';
+    const infos = [
+      { icon: '✉', val: document.getElementById('inp-email').value.trim() || 'email@exemplo.com' },
+      { icon: '☏', val: document.getElementById('inp-tel').value.trim() || '+258 84 000 0000' },
+      { icon: '⊕', val: document.getElementById('inp-site').value.trim() || 'www.seunome.com' },
+    ];
+    infos.forEach((info, i) => {
+      ctx.fillText(info.icon + '  ' + info.val, 96, 500 + i * 46);
+    });
+    ctx.globalAlpha = 1;
+
+    const link = document.createElement('a');
+    link.download = 'cartao-visita.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function parseGradient(css) {
+    const matches = [...css.matchAll(/(#[0-9a-fA-F]{3,6})\s+(\d+)%/g)];
+    return matches.map(m => ({ color: m[1], pos: parseInt(m[2]) / 100 }));
+  }
+
+  setTheme('roxo');
+  document.getElementById('card-preview').style.background = themes['roxo'].bg;
+  document.getElementById('card-preview').style.color = themes['roxo'].color;
+</script>
+</body>
+</html>
